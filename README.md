@@ -1,120 +1,120 @@
-# Analisador de sessões de Fórmula 1
+# Formula 1 Session Analyzer
 
-Este projeto usa a biblioteca [FastF1](https://docs.fastf1.dev/) para carregar dados oficiais de sessões de Fórmula 1 e gerar gráficos ou tabelas de análise.
+This project uses the [FastF1](https://docs.fastf1.dev/) library to load official Formula 1 session data and generate analysis charts or tables.
 
-O programa principal é o `f1other.py`. Ele substitui o antigo `f1speed.py`, pois também permite analisar a velocidade ao longo do circuito.
+The main program is `f1.py`. It allows you to analyze telemetry, lap performance, tire usage, track position evolution, and more.
 
-## Requisitos
+## Requirements
 
-- Python 3.9 ou superior
-- Conexão com a internet na primeira consulta de uma sessão
-- Dados disponíveis para o ano, GP e sessão escolhidos
+- Python 3.9 or higher
+- Internet connection on the first query for a session
+- Data available for the chosen year, GP, and session
 
-## Bibliotecas
+## Libraries
 
-O programa utiliza:
+The program uses:
 
-- `fastf1`: carregamento de sessões, voltas e telemetria da Fórmula 1
-- `matplotlib`: criação dos gráficos
-- `pandas`: organização, cálculo e exibição dos dados
+- `fastf1`: loads sessions, laps, and Formula 1 telemetry
+- `matplotlib`: creates the charts
+- `pandas`: organizes, calculates, and displays data
 
-## Instalação
+## Installation
 
-Abra o PowerShell ou o terminal na pasta `Fast F1`.
+Open PowerShell or a terminal in the `Fast F1` folder.
 
-### 1. Verifique o Python
+### 1. Check Python
 
 ```powershell
 python --version
 ```
 
-Se o comando não funcionar no Windows, tente:
+If that command does not work on Windows, try:
 
 ```powershell
 py --version
 ```
 
-### 2. Crie um ambiente virtual
+### 2. Create a virtual environment
 
-Recomendado para manter as bibliotecas deste projeto separadas das demais instalações Python:
+Recommended to keep this project's libraries separate from other Python installations:
 
 ```powershell
 python -m venv .venv
 ```
 
-### 3. Ative o ambiente virtual
+### 3. Activate the virtual environment
 
-No PowerShell:
+In PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-No Prompt de Comando:
+In Command Prompt:
 
 ```cmd
 .venv\Scripts\activate
 ```
 
-Se o PowerShell bloquear a ativação por política de execução, execute o PowerShell como usuário normal e use:
+If PowerShell blocks activation due to execution policy, run PowerShell normally and use:
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-Depois, ative novamente o ambiente virtual.
+Then activate the virtual environment again.
 
-### 4. Atualize o pip
+### 4. Upgrade pip
 
 ```powershell
 python -m pip install --upgrade pip
 ```
 
-### 5. Instale as bibliotecas
+### 5. Install the libraries
 
 ```powershell
 python -m pip install fastf1 matplotlib pandas
 ```
 
-## Execução
+## Running the project
 
-Com o ambiente virtual ativado e dentro da pasta `Fast F1`, execute:
-
-```powershell
-python f1other.py
-```
-
-Se o sistema usar o comando `py`, execute:
+With the virtual environment active and inside the `Fast F1` folder, run:
 
 ```powershell
-py f1other.py
+python f1.py
 ```
 
-O programa fará algumas perguntas:
+If the system uses `py`, run:
 
-1. Ano do GP
-2. Nome do GP ou circuito, em inglês
-3. Sessão que será analisada
-4. Pilotos que serão comparados
-5. Dado que será analisado
+```powershell
+py f1.py
+```
 
-## Sessões aceitas
+The program asks a few questions:
 
-Use uma das seguintes opções quando o programa perguntar a sessão:
+1. GP year
+2. GP or circuit name, in English
+3. Session to analyze
+4. Drivers to compare
+5. Type of data to analyze
 
-- `FP1`: primeiro treino livre
-- `FP2`: segundo treino livre
-- `FP3`: terceiro treino livre
-- `Q`: classificação
-- `R`: corrida
-- `SQ`: classificação da Sprint
+## Accepted sessions
+
+Use one of the following options when the program asks for the session:
+
+- `FP1`: first free practice
+- `FP2`: second free practice
+- `FP3`: third free practice
+- `Q`: qualifying
+- `R`: race
+- `SQ`: Sprint Qualifying
 - `S`: Sprint
 
-A disponibilidade de cada sessão depende do calendário do ano escolhido.
+The availability of each session depends on the calendar for the selected year.
 
-## Nome do GP ou circuito
+## GP or circuit name
 
-Digite o nome em inglês. Exemplos:
+Type the name in English. Examples:
 
 ```text
 Monaco
@@ -123,156 +123,166 @@ Monza
 Spa-Francorchamps
 Suzuka
 Bahrain
-São Paulo
+Sao Paulo
 ```
 
-Também é possível usar o nome do evento conforme reconhecido pelo FastF1. Se o programa não encontrar a sessão, tente o nome oficial do circuito ou do GP.
+You can also use the event name as recognized by FastF1. If the program does not find the session, try the official circuit or GP name.
 
-## Seleção de pilotos
+## Driver selection
 
-Depois de carregar a sessão, o programa exibirá as abreviações dos pilotos disponíveis, por exemplo:
+After loading the session, the program shows the abbreviations of the available drivers, for example:
 
 ```text
 VER, HAM, LEC, NOR
 ```
 
-- Pressione `Enter` para analisar todos os pilotos.
-- Para comparar apenas alguns, informe as abreviações separadas por vírgulas:
+- Press `Enter` to analyze all drivers.
+- To compare only some, enter the abbreviations separated by commas:
 
 ```text
 VER, LEC, NOR
 ```
 
-Pilotos digitados incorretamente serão ignorados. Se nenhum piloto válido for informado, todos serão analisados.
+Incorrectly typed drivers are ignored. If no valid drivers are provided, all drivers are analyzed.
 
-## Dados disponíveis
+## Available data
 
-O menu apresenta estas opções:
+The menu presents these options:
 
-1. Velocidade ao longo do circuito
-2. Acelerador
-3. Freio
-4. Marcha
+1. Speed along the circuit
+2. Throttle
+3. Brake
+4. Gear
 5. RPM
 6. DRS
-7. Traçado GPS
-8. Aceleração estimada
-9. Tempos de volta
-10. Tempos dos setores
-11. Pneus e stints
-12. Paradas nos boxes
-13. Clima
-14. Posições durante a sessão
+7. GPS trace
+8. Estimated acceleration
+9. Lap times
+10. Sector times
+11. Tyres and stints
+12. Pit stops
+13. Weather
+14. Positions during the session
 
-As opções de telemetria, GPS e aceleração usam a volta mais rápida disponível de cada piloto.
+The telemetry, GPS, and acceleration options use the fastest available lap for each driver.
 
-### Gráficos
+### Charts
 
-As opções abaixo abrem gráficos com o Matplotlib:
+The options below open Matplotlib charts:
 
-- Velocidade
-- Acelerador
-- Freio
-- Marcha
+- Speed
+- Throttle
+- Brake
+- Gear
 - RPM
 - DRS
-- Traçado GPS
-- Aceleração estimada
-- Posições durante a sessão
+- GPS trace
+- Estimated acceleration
+- Positions during the session
 
-Feche a janela do gráfico para o programa terminar a análise.
+Close the chart window for the program to finish the analysis.
 
-### Tabelas no terminal
+### Terminal tables
 
-Estas opções exibem os resultados diretamente no terminal:
+These options display the results directly in the terminal:
 
-- Tempos de volta
-- Tempos dos setores
-- Pneus e stints
-- Paradas nos boxes
-- Clima
+- Lap times
+- Sector times
+- Tyres and stints
+- Pit stops
+- Weather
 
-## Cache dos dados
+## Data cache
 
-Na primeira execução de uma sessão, o FastF1 fará o download dos dados e isso pode demorar. O programa cria automaticamente a pasta:
+On the first run of a session, FastF1 downloads the data and this may take time. The program automatically creates the folder:
 
 ```text
 Fast F1/f1_cache/
 ```
 
-As consultas seguintes podem ser mais rápidas porque os dados já estarão armazenados localmente.
+Later queries may be faster because the data is already stored locally.
 
-A pasta de cache pode ocupar bastante espaço. Ela pode ser removida manualmente quando for necessário liberar espaço; os dados serão baixados novamente na próxima consulta.
+The cache folder can take up a lot of space. It can be removed manually when needed to free up space; the data will be downloaded again on the next query.
 
-Não é necessário criar a pasta manualmente.
+It is not necessary to create the folder manually.
 
-## Exemplo de uso
+## Example usage
 
 ```text
-ANALISADOR DE SESSÕES DE FÓRMULA 1
-======================================
-Ano do GP: 2024
-GP ou circuito (em inglês): Monaco
-Sessão (FP1, FP2, FP3, Q, R, SQ ou S): Q
-Pilotos separados por vírgula (Enter para todos): VER, LEC
+FORMULA 1 SESSION ANALYZER
+==========================
+GP year: 2024
+GP or circuit (in English): Monaco
+Session (FP1, FP2, FP3, Q, R, SQ or S): Q
+Drivers separated by commas (Enter for all): VER, LEC
 
-DADOS DISPONÍVEIS
+AVAILABLE DATA
 --------------------
- 1. Velocidade ao longo do circuito
- 2. Acelerador
- ...
-14. Posições durante a sessão
+ 1. Speed along the circuit
+ 2. Throttle
+ 3. Brake
+ 4. Gear
+ 5. RPM
+ 6. DRS
+ 7. GPS trace
+ 8. Estimated acceleration
+ 9. Lap times
+10. Sector times
+11. Tyres and stints
+12. Pit stops
+13. Weather
+14. Positions during the session
 
-Escolha o número do dado: 1
+Choose the data number: 1
 ```
 
-Nesse exemplo, será exibido um gráfico comparando a velocidade de Verstappen e Leclerc ao longo da volta mais rápida da classificação de Mônaco de 2024.
+In this example, a chart will be shown comparing the speed of Verstappen and Leclerc over the fastest lap of the 2024 Monaco qualifying session.
 
-## Solução de problemas
+## Troubleshooting
 
 ### `ModuleNotFoundError: No module named 'fastf1'`
 
-Instale as bibliotecas no mesmo ambiente Python usado para executar o programa:
+Install the libraries in the same Python environment used to run the program:
 
 ```powershell
 python -m pip install fastf1 matplotlib pandas
 ```
 
-### O programa não encontra o GP
+### The program does not find the GP
 
-Confira:
+Check:
 
-- se o ano foi digitado corretamente;
-- se o nome do GP ou circuito está em inglês;
-- se a sessão realmente existiu naquele evento;
-- se há conexão com a internet.
+- whether the year was entered correctly;
+- whether the GP or circuit name is in English;
+- whether the session actually existed at that event;
+- whether there is an internet connection.
 
-### Não há dados para uma opção
+### There is no data for an option
 
-Algumas sessões podem não possuir todos os dados de telemetria, clima, pneus ou posições. Nesse caso, o programa informa que os dados não estão disponíveis.
+Some sessions may not have all telemetry, weather, tyre, or position data. In that case, the program reports that the data is not available.
 
-### A janela do gráfico não aparece
+### The chart window does not appear
 
-Verifique se o Matplotlib está instalado corretamente:
+Check whether Matplotlib is installed correctly:
 
 ```powershell
 python -m pip install --upgrade matplotlib
 ```
 
-Ao executar em um ambiente remoto ou sem interface gráfica, as opções de gráfico podem não funcionar.
+When running in a remote environment or without a graphical interface, chart options may not work.
 
-## Desativar o ambiente virtual
+## Deactivate the virtual environment
 
-Quando terminar, você pode sair do ambiente virtual com:
+When you are done, you can leave the virtual environment with:
 
 ```powershell
 deactivate
 ```
 
-## Arquivos
+## Files
 
-- `f1other.py`: analisador principal
-- `f1_cache/`: cache criado automaticamente pelo FastF1
-- `README.md`: documentação do projeto
+- `f1.py`: main analyzer
+- `f1_cache/`: cache created automatically by FastF1
+- `README.md`: project documentation
 
-O antigo `f1speed.py` não é necessário para executar o analisador atual, pois a opção 1 de `f1other.py` já faz a comparação de velocidade ao longo do circuito.
+The old `f1speed.py` is not needed to run the current analyzer, since option 1 in `f1.py` already compares speed along the circuit.
