@@ -6,37 +6,37 @@ import pandas as pd
 from fastf1 import plotting
 
 
-SESSION_OPTIONS = "FP1, FP2, FP3, Q, R, SQ ou S"
+SESSION_OPTIONS = "FP1, FP2, FP3, Q, R, SQ or S"
 
 ANALYSIS_OPTIONS = {
-    "1": "Velocidade ao longo do circuito",
-    "2": "Acelerador",
-    "3": "Freio",
-    "4": "Marcha",
+    "1": "Speed along the circuit",
+    "2": "Throttle",
+    "3": "Brake",
+    "4": "Gear",
     "5": "RPM",
     "6": "DRS",
-    "7": "Traçado GPS",
-    "8": "Aceleração estimada",
-    "9": "Tempos de volta",
-    "10": "Tempos dos setores",
-    "11": "Pneus e stints",
-    "12": "Paradas nos boxes",
-    "13": "Clima",
-    "14": "Posições durante a sessão",
+    "7": "GPS trace",
+    "8": "Estimated acceleration",
+    "9": "Lap times",
+    "10": "Sector times",
+    "11": "Tyres and stints",
+    "12": "Pit stops",
+    "13": "Weather",
+    "14": "Positions during the session",
 }
 
 TELEMETRY_OPTIONS = {
-    "1": ("Speed", "Velocidade (km/h)"),
-    "2": ("Throttle", "Acelerador (%)"),
-    "3": ("Brake", "Freio"),
-    "4": ("nGear", "Marcha"),
+    "1": ("Speed", "Speed (km/h)"),
+    "2": ("Throttle", "Throttle (%)"),
+    "3": ("Brake", "Brake"),
+    "4": ("nGear", "Gear"),
     "5": ("RPM", "RPM"),
     "6": ("DRS", "DRS"),
 }
 
 
 def configure_fastf1():
-    """Ativa o cache na pasta do próprio projeto e o estilo do FastF1."""
+    """Enable cache in the project folder and set the FastF1 style."""
     cache_dir = Path(__file__).resolve().parent / "f1_cache"
     cache_dir.mkdir(exist_ok=True)
     fastf1.Cache.enable_cache(str(cache_dir))
@@ -44,40 +44,38 @@ def configure_fastf1():
 
 
 def ask_session():
-    """Lê os dados básicos da sessão com mensagens consistentes."""
+    """Read the basic session details with consistent prompts."""
     while True:
         try:
-            year = int(input("Ano do GP: ").strip())
+            year = int(input("GP year: ").strip())
             break
         except ValueError:
-            print("Digite um ano válido, por exemplo, 2024.")
+            print("Enter a valid year, for example, 2024.")
 
-    grand_prix = input("GP ou circuito (em inglês): ").strip()
-    session_name = input(f"Sessão ({SESSION_OPTIONS}): ").strip().upper()
+    grand_prix = input("GP or circuit (in English): ").strip()
+    session_name = input(f"Session ({SESSION_OPTIONS}): ").strip().upper()
     return year, grand_prix, session_name
 
 
 def choose_analysis():
-    print("\nDADOS DISPONÍVEIS")
+    print("\nAVAILABLE DATA")
     print("-" * 20)
     for number, description in ANALYSIS_OPTIONS.items():
         print(f"{number:>2}. {description}")
 
     while True:
-        choice = input("\nEscolha o número do dado: ").strip()
+        choice = input("\nChoose the data number: ").strip()
         if choice in ANALYSIS_OPTIONS:
             return choice
-        print("Opção inválida. Escolha um número da lista.")
+        print("Invalid option. Choose a number from the list.")
 
 
 def choose_drivers(session):
-    """Permite comparar todos os pilotos ou apenas alguns deles."""
+    """Allow comparing all drivers or only a few of them."""
     drivers = list(session.drivers)
-    print("\nPILOTOS DISPONÍVEIS")
+    print("\nAVAILABLE DRIVERS")
     print(", ".join(drivers))
-    selected = input(
-        "Pilotos separados por vírgula (Enter para todos): "
-    ).strip()
+    selected = input("Drivers separated by commas (Enter for all): ").strip()
 
     if not selected:
         return drivers
@@ -86,16 +84,16 @@ def choose_drivers(session):
     valid_drivers = [driver for driver in selected_drivers if driver in drivers]
     invalid_drivers = [driver for driver in selected_drivers if driver not in drivers]
     if invalid_drivers:
-        print(f"Pilotos ignorados: {', '.join(invalid_drivers)}")
+        print(f"Ignored drivers: {', '.join(invalid_drivers)}")
     if valid_drivers:
         return valid_drivers
 
-    print("Nenhum piloto válido foi informado. Usando todos os pilotos.")
+    print("No valid drivers were informed. Using all drivers.")
     return drivers
 
 
 def fastest_telemetry(session, driver):
-    """Retorna a telemetria da volta mais rápida de um piloto."""
+    """Return the telemetry from the fastest lap for a driver."""
     laps = session.laps.pick_driver(driver)
     if laps.empty:
         return None, None
@@ -107,7 +105,7 @@ def fastest_telemetry(session, driver):
 
 
 def team_color(lap, session):
-    """Obtém a cor oficial, com fallback para sessões incompletas."""
+    """Get the official team color with a fallback for incomplete sessions."""
     try:
         return fastf1.plotting.get_team_color(lap["Team"], session=session)
     except (KeyError, TypeError, ValueError):
@@ -115,7 +113,7 @@ def team_color(lap, session):
 
 
 def plot_telemetry(session, drivers, metric):
-    """Compara uma grandeza da telemetria na volta mais rápida."""
+    """Compare a telemetry metric on each driver's fastest lap."""
     column, label = TELEMETRY_OPTIONS[metric]
     figure, axis = plt.subplots(figsize=(12, 6))
     plotted = 0
@@ -124,7 +122,7 @@ def plot_telemetry(session, drivers, metric):
         try:
             lap, telemetry = fastest_telemetry(session, driver)
             if telemetry is None or column not in telemetry:
-                print(f"Sem dado de {label.lower()} para {driver}.")
+                print(f"No {label.lower()} data for {driver}.")
                 continue
 
             color = team_color(lap, session)
@@ -137,18 +135,18 @@ def plot_telemetry(session, drivers, metric):
             )
             plotted += 1
         except Exception as error:
-            print(f"Não foi possível processar {driver}: {error}")
+            print(f"Could not process {driver}: {error}")
 
     if not plotted:
-        print("Nenhum dado de telemetria pôde ser exibido.")
+        print("No telemetry data could be displayed.")
         return
-    format_plot(axis, session, label, "Distância (m)")
+    format_plot(axis, session, label, "Distance (m)")
     axis.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
     plt.show()
 
 
 def plot_gps(session, drivers):
-    """Desenha o traçado X/Y da volta mais rápida de cada piloto."""
+    """Draw the X/Y trace of each driver's fastest lap."""
     figure, axis = plt.subplots(figsize=(10, 8))
     plotted = 0
 
@@ -165,14 +163,14 @@ def plot_gps(session, drivers):
             )
             plotted += 1
         except Exception as error:
-            print(f"Não foi possível processar o GPS de {driver}: {error}")
+            print(f"Could not process the GPS trace for {driver}: {error}")
 
     if not plotted:
-        print("Nenhum traçado GPS pôde ser exibido.")
+        print("No GPS trace could be displayed.")
         return
-    axis.set_title("Traçado GPS na volta mais rápida")
-    axis.set_xlabel("Coordenada X")
-    axis.set_ylabel("Coordenada Y")
+    axis.set_title("Fastest-lap GPS trace")
+    axis.set_xlabel("X coordinate")
+    axis.set_ylabel("Y coordinate")
     axis.axis("equal")
     axis.grid(True, linestyle="--", alpha=0.4)
     axis.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
@@ -181,7 +179,7 @@ def plot_gps(session, drivers):
 
 
 def plot_acceleration(session, drivers):
-    """Estima a aceleração longitudinal a partir da velocidade e do tempo."""
+    """Estimate longitudinal acceleration from speed and time."""
     figure, axis = plt.subplots(figsize=(12, 6))
     plotted = 0
 
@@ -201,12 +199,12 @@ def plot_acceleration(session, drivers):
             )
             plotted += 1
         except Exception as error:
-            print(f"Não foi possível calcular a aceleração de {driver}: {error}")
+            print(f"Could not calculate acceleration for {driver}: {error}")
 
     if not plotted:
-        print("Não foi possível calcular a aceleração.")
+        print("Acceleration could not be calculated.")
         return
-    format_plot(axis, session, "Aceleração estimada (m/s²)", "Distância (m)")
+    format_plot(axis, session, "Estimated acceleration (m/s²)", "Distance (m)")
     axis.axhline(0, color="black", linewidth=0.8)
     axis.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
     plt.show()
@@ -214,7 +212,7 @@ def plot_acceleration(session, drivers):
 
 def format_plot(axis, session, ylabel, xlabel):
     event_name = session.event.get("EventName", "GP")
-    axis.set_title(f"{ylabel} por distância\n{event_name}")
+    axis.set_title(f"{ylabel} by distance\n{event_name}")
     axis.set_xlabel(xlabel)
     axis.set_ylabel(ylabel)
     axis.grid(True, linestyle="--", alpha=0.4)
@@ -225,11 +223,11 @@ def print_lap_times(session, drivers):
     columns = ["Driver", "LapNumber", "LapTime", "Compound", "TyreLife"]
     data = session.laps.pick_drivers(drivers)[columns].dropna(subset=["LapTime"])
     if data.empty:
-        print("Não há tempos de volta disponíveis.")
+        print("No lap times are available.")
         return
     data = data.sort_values("LapTime").head(30).copy()
     data["LapTime"] = data["LapTime"].dt.total_seconds().round(3)
-    print("\nMELHORES VOLTAS (segundos)\n")
+    print("\nBEST LAPS (seconds)\n")
     print(data.to_string(index=False))
 
 
@@ -237,12 +235,12 @@ def print_sector_times(session, drivers):
     columns = ["Driver", "LapNumber", "Sector1Time", "Sector2Time", "Sector3Time"]
     data = session.laps.pick_drivers(drivers)[columns].dropna(how="all")
     if data.empty:
-        print("Não há tempos de setor disponíveis.")
+        print("No sector times are available.")
         return
     for column in columns[2:]:
         data[column] = data[column].dt.total_seconds().round(3)
     data = data.sort_values(columns[2:]).groupby("Driver", as_index=False).first()
-    print("\nMELHORES SETORES DE CADA PILOTO (segundos)\n")
+    print("\nBEST SECTOR TIMES FOR EACH DRIVER (seconds)\n")
     print(data.to_string(index=False))
 
 
@@ -250,15 +248,15 @@ def print_stints(session, drivers):
     columns = ["Driver", "Stint", "Compound", "TyreLife", "LapNumber"]
     data = session.laps.pick_drivers(drivers)[columns].dropna(subset=["Stint"])
     if data.empty:
-        print("Não há dados de pneus disponíveis.")
+        print("No tyre data is available.")
         return
     summary = data.groupby(columns[:3], dropna=False).agg(
-        Volta_inicial=("LapNumber", "min"),
-        Volta_final=("LapNumber", "max"),
-        Voltas=("LapNumber", "count"),
-        Vida_final_do_pneu=("TyreLife", "max"),
+        Initial_lap=("LapNumber", "min"),
+        Final_lap=("LapNumber", "max"),
+        Laps=("LapNumber", "count"),
+        Final_tyre_life=("TyreLife", "max"),
     ).reset_index()
-    print("\nPNEUS E STINTS\n")
+    print("\nTYRES AND STINTS\n")
     print(summary.to_string(index=False))
 
 
@@ -267,16 +265,16 @@ def print_pit_stops(session, drivers):
     data = session.laps.pick_drivers(drivers)[columns]
     data = data[data[["PitInTime", "PitOutTime"]].notna().any(axis=1)]
     if data.empty:
-        print("Nenhuma parada nos boxes foi registrada nesta sessão.")
+        print("No pit stops were recorded in this session.")
         return
-    print("\nPARADAS NOS BOXES\n")
+    print("\nPIT STOPS\n")
     print(data.to_string(index=False))
 
 
 def print_weather(session):
     weather = session.weather_data
     if weather is None or weather.empty:
-        print("Não há dados meteorológicos para esta sessão.")
+        print("No weather data is available for this session.")
         return
     columns = [
         column for column in [
@@ -284,7 +282,7 @@ def print_weather(session):
             "TrackTemp", "WindDirection", "WindSpeed",
         ] if column in weather.columns
     ]
-    print("\nCLIMA DA SESSÃO\n")
+    print("\nSESSION WEATHER\n")
     print(weather[columns].describe().round(2).to_string())
 
 
@@ -298,11 +296,11 @@ def plot_positions(session, drivers):
         axis.plot(data["LapNumber"], data["Position"], marker=".", label=driver)
         plotted += 1
     if not plotted:
-        print("Não há posições registradas nesta sessão.")
+        print("No positions were recorded in this session.")
         return
-    axis.set_title("Evolução das posições")
-    axis.set_xlabel("Número da volta")
-    axis.set_ylabel("Posição")
+    axis.set_title("Position evolution")
+    axis.set_xlabel("Lap number")
+    axis.set_ylabel("Position")
     axis.invert_yaxis()
     axis.grid(True, linestyle="--", alpha=0.4)
     axis.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
@@ -311,7 +309,7 @@ def plot_positions(session, drivers):
 
 
 def analyze(session, drivers, choice):
-    """Executa a análise selecionada pelo usuário."""
+    """Run the analysis selected by the user."""
     if choice in TELEMETRY_OPTIONS:
         plot_telemetry(session, drivers, choice)
     elif choice == "7":
@@ -334,23 +332,23 @@ def analyze(session, drivers, choice):
 
 def main():
     configure_fastf1()
-    print("ANALISADOR DE SESSÕES DE FÓRMULA 1")
-    print("=" * 38)
+    print("FORMULA 1 SESSION ANALYZER")
+    print("=" * 26)
     year, grand_prix, session_name = ask_session()
 
     try:
-        print("\nCarregando a sessão. Isso pode levar algum tempo na primeira execução...")
+        print("\nLoading the session. This may take some time on the first run...")
         session = fastf1.get_session(year, grand_prix, session_name)
         session.load()
     except Exception as error:
-        print(f"Não foi possível carregar a sessão: {error}")
+        print(f"The session could not be loaded: {error}")
         return
 
     drivers = choose_drivers(session)
     choice = choose_analysis()
-    print("\nProcessando dados...\n")
+    print("\nProcessing data...\n")
     analyze(session, drivers, choice)
-    print("\nAnálise concluída.")
+    print("\nAnalysis completed.")
 
 
 if __name__ == "__main__":
